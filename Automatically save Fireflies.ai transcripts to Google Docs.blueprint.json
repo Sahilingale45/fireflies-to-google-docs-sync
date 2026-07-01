@@ -1,0 +1,371 @@
+{
+    "name": "Automatically save Fireflies.ai transcripts to Google Docs",
+    "flow": [
+        {
+            "id": 2,
+            "module": "fireflies-ai:listTranscripts",
+            "version": 1,
+            "parameters": {
+                "__IMTCONN__": 8102706
+            },
+            "mapper": {
+                "date": "{{now}}",
+                "limit": "1"
+            },
+            "metadata": {
+                "designer": {
+                    "x": 0,
+                    "y": 0
+                },
+                "restore": {
+                    "expect": {
+                        "mine": {
+                            "mode": "chose"
+                        },
+                        "scope": {
+                            "mode": "chose",
+                            "label": "Empty"
+                        },
+                        "user_id": {
+                            "mode": "chose",
+                            "label": "Empty"
+                        },
+                        "organizers": {
+                            "mode": "chose"
+                        },
+                        "participants": {
+                            "mode": "chose"
+                        }
+                    },
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "data": {
+                                "scoped": "true",
+                                "connection": "fireflies-ai"
+                            },
+                            "label": "My Fireflies.ai connectiontestsubjec1t"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:fireflies-ai",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "keyword",
+                        "type": "text",
+                        "label": "Keyword"
+                    },
+                    {
+                        "name": "scope",
+                        "type": "select",
+                        "label": "Search Scope",
+                        "validate": {
+                            "enum": [
+                                "title",
+                                "sentences",
+                                "all"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "fromDate",
+                        "type": "date",
+                        "label": "From Date"
+                    },
+                    {
+                        "name": "toDate",
+                        "type": "date",
+                        "label": "To Date"
+                    },
+                    {
+                        "name": "mine",
+                        "type": "boolean",
+                        "label": "My Meetings"
+                    },
+                    {
+                        "name": "user_id",
+                        "type": "select",
+                        "label": "User ID"
+                    },
+                    {
+                        "name": "organizers",
+                        "spec": {
+                            "name": "value",
+                            "type": "email",
+                            "label": "Organizer Email",
+                            "required": true
+                        },
+                        "type": "array",
+                        "label": "Organizers"
+                    },
+                    {
+                        "name": "participants",
+                        "spec": {
+                            "name": "value",
+                            "type": "email",
+                            "label": "Participant Email",
+                            "required": true
+                        },
+                        "type": "array",
+                        "label": "Participants"
+                    },
+                    {
+                        "name": "limit",
+                        "type": "uinteger",
+                        "label": "Limit"
+                    },
+                    {
+                        "name": "host_email",
+                        "type": "email",
+                        "label": "Host Email (deprecated)"
+                    },
+                    {
+                        "name": "organizer_email",
+                        "type": "email",
+                        "label": "Organizer Email (deprecated)"
+                    },
+                    {
+                        "name": "participant_email",
+                        "type": "email",
+                        "label": "Participant Email (deprecated)"
+                    },
+                    {
+                        "name": "title",
+                        "type": "text",
+                        "label": "Title (Deprecated)"
+                    },
+                    {
+                        "name": "date",
+                        "type": "date",
+                        "label": "Date (Deprecated)"
+                    }
+                ]
+            }
+        },
+        {
+            "id": 4,
+            "module": "builtin:BasicFeeder",
+            "version": 1,
+            "parameters": {},
+            "mapper": {
+                "array": [
+                    "{{2.sentences}}"
+                ]
+            },
+            "metadata": {
+                "designer": {
+                    "x": 300,
+                    "y": 0
+                },
+                "restore": {
+                    "expect": {
+                        "array": {
+                            "mode": "chose",
+                            "items": [
+                                null
+                            ]
+                        }
+                    }
+                },
+                "expect": [
+                    {
+                        "mode": "edit",
+                        "name": "array",
+                        "spec": [],
+                        "type": "array",
+                        "label": "Array"
+                    }
+                ]
+            }
+        },
+        {
+            "id": 5,
+            "module": "util:TextAggregator",
+            "version": 1,
+            "parameters": {
+                "feeder": 4,
+                "rowSeparator": "\n"
+            },
+            "mapper": {
+                "value": "{{map(4.value; \"text\")}}"
+            },
+            "metadata": {
+                "designer": {
+                    "x": 600,
+                    "y": 0
+                },
+                "restore": {
+                    "extra": {
+                        "feeder": {
+                            "label": "Iterator [4]"
+                        }
+                    },
+                    "parameters": {
+                        "rowSeparator": {
+                            "label": "New row"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "rowSeparator",
+                        "type": "select",
+                        "label": "Row separator",
+                        "validate": {
+                            "enum": [
+                                "\n",
+                                "\t",
+                                "other"
+                            ]
+                        }
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "value",
+                        "type": "text",
+                        "label": "Text"
+                    }
+                ],
+                "advanced": true
+            }
+        },
+        {
+            "id": 1,
+            "module": "google-docs:createADocument",
+            "version": 1,
+            "parameters": {
+                "__IMTCONN__": 7757772
+            },
+            "mapper": {
+                "name": "Fireflies TestFireflies Test{{2.title}}{{2.id}}",
+                "footer": true,
+                "header": true,
+                "content": "{{5.text}} Hello world",
+                "folderId": "/1dVHN1mrWr3XvIaplGkm7F0sDSM4r0kKF",
+                "destination": "drive",
+                "insertFooterText": "data set 2",
+                "insertHeaderText": "data set 1"
+            },
+            "metadata": {
+                "designer": {
+                    "x": 900,
+                    "y": 0
+                },
+                "restore": {
+                    "expect": {
+                        "folderId": {
+                            "mode": "chose",
+                            "path": [
+                                "certificate"
+                            ]
+                        },
+                        "destination": {
+                            "label": "My Drive"
+                        }
+                    },
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "data": {
+                                "scoped": "true",
+                                "connection": "google"
+                            },
+                            "label": "My Google connection (sahilingale4444@gmail.com)"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:google",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "name",
+                        "type": "text",
+                        "label": "Name",
+                        "required": true
+                    },
+                    {
+                        "name": "content",
+                        "type": "text",
+                        "label": "Content",
+                        "required": true
+                    },
+                    {
+                        "name": "destination",
+                        "type": "select",
+                        "label": "Choose a Drive",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "drive",
+                                "share",
+                                "team"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "header",
+                        "type": "boolean",
+                        "label": "Insert a Header",
+                        "required": true
+                    },
+                    {
+                        "name": "footer",
+                        "type": "boolean",
+                        "label": "Insert a Footer",
+                        "required": true
+                    },
+                    {
+                        "name": "folderId",
+                        "type": "folder",
+                        "label": "New Document's Location",
+                        "required": true
+                    },
+                    {
+                        "name": "insertHeaderText",
+                        "type": "text",
+                        "label": "Insert a Header Text"
+                    },
+                    {
+                        "name": "insertFooterText",
+                        "type": "text",
+                        "label": "Insert a Footer Text"
+                    }
+                ],
+                "advanced": true
+            }
+        }
+    ],
+    "metadata": {
+        "instant": false,
+        "version": 1,
+        "scenario": {
+            "roundtrips": 1,
+            "maxErrors": 3,
+            "autoCommit": true,
+            "autoCommitTriggerLast": true,
+            "sequential": false,
+            "slots": null,
+            "confidential": false,
+            "dataloss": false,
+            "dlq": false,
+            "freshVariables": false
+        },
+        "designer": {
+            "orphans": []
+        },
+        "zone": "eu1.make.com",
+        "notes": []
+    }
+}
